@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+    <h1>Tableau de bord</h1>
+
+    <div class="stats-grid">
+        <div class="card">
+            <div class="stat-number">{{ total_events }}</div>
+            <div class="stat-label">Événements</div>
+        </div>
+        
+        {% if current_user.role == 'admin' %}
+        <div class="card" style="border-left: 4px solid #ef4444;">
+            <div class="stat-number">{{ user_count }}</div>
+            <div class="stat-label">Utilisateurs inscrits</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2 style="font-size: 1.2rem; margin-bottom: 20px;">Prochains événements</h2>
+        <div class="upcoming-list">
+            {% if upcoming_events %}
+                {% for event in upcoming_events %}
+                <div class="event-item" style="padding:15px; border-bottom:1px solid #eee; display:flex; justify-content:space-between;">
+                    <div>
+                        <span style="color:#3b82f6; font-weight:bold; margin-right:10px;">
+                            {{ event.start.strftime('%d/%m %H:%M') }}
+                        </span>
+                        <strong>{{ event.title }}</strong>
+                        {% if current_user.role == 'admin' %}
+                           <span style="font-size:0.8em; background:#eee; padding:2px 6px; border-radius:4px; margin-left:10px;">
+                               {{ event.author.username }}
+                           </span>
+                        {% endif %}
+                    </div>
+                    <span>{{ event.location }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:#999;">Rien de prévu prochainement.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

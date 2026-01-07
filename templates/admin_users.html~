@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Administration{% endblock %}
+{% block content %}
+    <h1>Gestion des Utilisateurs</h1>
+    <div class="card">
+        <table style="width:100%; text-align:left; border-collapse:collapse;">
+            <thead>
+                <tr style="border-bottom:2px solid #eee;">
+                    <th style="padding:10px;">ID</th>
+                    <th style="padding:10px;">Username</th>
+                    <th style="padding:10px;">Rôle</th>
+                    <th style="padding:10px;">Événements créés</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr style="border-bottom:1px solid #f9f9f9;">
+                    <td style="padding:10px;">{{ user.id }}</td>
+                    <td style="padding:10px; font-weight:bold;">{{ user.username }}</td>
+                    <td style="padding:10px;">
+                        <span style="background:{{ '#fee2e2' if user.role == 'admin' else '#e0f2fe' }}; 
+                                     color:{{ '#ef4444' if user.role == 'admin' else '#0ea5e9' }}; 
+                                     padding:4px 8px; border-radius:12px; font-size:0.85rem;">
+                            {{ user.role }}
+                        </span>
+                    </td>
+                    <td style="padding:10px;">{{ user.events|length }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

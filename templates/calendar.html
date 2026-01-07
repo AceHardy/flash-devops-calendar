@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Calendrier - DevOps Planner{% endblock %}
+
+{% block scripts %}
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var modal = document.getElementById("eventModal");
+        var closeBtn = document.getElementsByClassName("close")[0];
+
+        function openModal() {
+            modal.style.display = "block";
+            document.querySelector('input[name="title"]').focus();
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+            document.getElementById('addEventForm').reset();
+        }
+
+        if (closeBtn) closeBtn.onclick = closeModal;
+        window.onclick = function(event) { if (event.target == modal) closeModal(); }
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") closeModal();
+        });
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+          initialView: 'dayGridMonth',
+          locale: 'fr',
+          firstDay: 1,
+          height: 'auto',
+          contentHeight: 600,
+          headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,listMonth'
+          },
+          buttonText: {today: "Aujourd'hui", month: 'Mois', week: 'Semaine', day: 'Jour', list: 'Liste'},
+          events: '/events',
+          editable: false,
+          dayMaxEvents: true,
+          
+          dateClick: function(info) {
+            var dateStr = info.dateStr;
+            if(dateStr.indexOf('T') === -1) {
+                document.getElementById('start-input').value = dateStr + 'T09:00';
+                document.getElementById('end-input').value = dateStr + 'T10:00';
+            } else {
+                var isoStart = info.dateStr.substring(0, 16);
+                var startDate = new Date(info.dateStr);
+                var endDate = new Date(startDate.getTime() + 60*60*1000);
+                var formatLocal = function(d) {
+                    var offset = d.getTimezoneOffset() * 60000;
+                    var local = new Date(d.getTime() - offset);
+                    return local.toISOString().substring(0, 16);
+                };
+                document.getElementById('start-input').value = isoStart;
+                document.getElementById('end-input').value = formatLocal(endDate);
+            }
+            openModal();
+          },
+
+          eventClick: function(info) {
+            info.jsEvent.preventDefault();
+            let msg = "Événement : " + info.event.title + "\n";
+            if (info.event.extendedProps.description) msg += "Description : " + info.event.extendedProps.description + "\n";
+            let hasFile = info.event.extendedProps.filename ? true : false;
+            if (hasFile) msg += "\n📎 Fichier joint détecté.";
+
+            if(confirm(msg + "\n\n[OK] = SUPPRIMER\n[ANNULER] = Options (Télécharger...)")) {
+                fetch('/delete_event/' + info.event.id, {method: 'POST'})
+                .then(r => { if (r.ok) info.event.remove(); else alert("Erreur serveur."); });
+            } else {
+                if (hasFile && confirm("Voulez-vous télécharger le fichier joint ?")) {
+                    window.open('/uploads/' + info.event.extendedProps.filename, '_blank');
+                }
+            }
+          }
+        });
+        calendar.render();
+      });
+    </script>
+{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>Planning & Événements</h1>
+        <button onclick="document.getElementById('eventModal').style.display='block'" class="btn-primary" style="width: auto;">
+            + Nouvel événement
+        </button>
+    </div>
+
+    <div id='calendar' class="calendar-container"></div>
+
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nouvel événement</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addEventForm" action="/add_event" method="POST" enctype="multipart/form-data">
+                    <label>Titre</label>
+                    <input type="text" name="title" required>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div><label>Début</label><input type="datetime-local" id="start-input" name="start" required></div>
+                        <div><label>Fin</label><input type="datetime-local" id="end-input" name="end" required></div>
+                    </div>
+                    <label>Lieu</label>
+                    <input type="text" name="location">
+                    <label>Fichier joint</label>
+                    <input type="file" name="file" style="background: white; padding: 5px;">
+                    <label>Description</label>
+                    <textarea name="description" rows="3"></textarea>
+                    <button type="submit" class="btn-primary" style="margin-top:20px;">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}DevOps Planner{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand">DevOps Planner</div>
+        <ul class="nav-links" style="display:flex; flex-direction:column; height:calc(100% - 60px);">
+            <li><a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">📊 Dashboard</a></li>
+            <li><a href="{{ url_for('calendar_view') }}" class="{{ 'active' if request.endpoint == 'calendar_view' else '' }}">📅 Calendrier</a></li>
+            
+            {% if current_user.is_authenticated and current_user.role == 'admin' %}
+            <li style="margin-top: 20px;">
+                <a href="{{ url_for('admin_users') }}" class="{{ 'active' if request.endpoint == 'admin_users' else '' }}" style="color:#ef4444;">
+                    🛠️ Admin Users
+                </a>
+            </li>
+            {% endif %}
+
+            <li style="margin-top:auto; border-top:1px solid rgba(255,255,255,0.1); padding-top:20px;">
+                <a href="{{ url_for('logout') }}" style="color:#ef4444;">🚪 Déconnexion</a>
+            </li>
+        </ul>
+    </div>
+    <div class="main-content">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div style="background:#dbeafe; color:#1e40af; padding:15px; margin-bottom:20px; border-radius:8px;">{{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>
